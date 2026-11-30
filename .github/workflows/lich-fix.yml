@@ -8,7 +8,7 @@ permissions:
   contents: write
 jobs:
   fix:
-    if: github.head_ref == "lich/update-minimist" || github.ref_name == "lich/update-minimist"
+    if: github.head_ref == 'lich/update-minimist' || github.ref_name == 'lich/update-minimist'
     runs-on: ubuntu-latest
     env:
       PACKAGE: "minimist"
