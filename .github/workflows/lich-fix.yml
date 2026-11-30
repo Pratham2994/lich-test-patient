@@ -1,0 +1,38 @@
+name: lich-fix
+on:
+  pull_request:
+    paths:
+      - .github/workflows/lich-fix.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    if: github.head_ref == "lich/update-minimist" || github.ref_name == "lich/update-minimist"
+    runs-on: ubuntu-latest
+    env:
+      PACKAGE: "minimist"
+      SPEC: "minimist@^1.2.6"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - id: node
+        run: node -e "let s='';try{s=require('fs').readFileSync('.nvmrc','utf8').trim().replace(/^v/,'').split('.')[0]}catch{}const m=parseInt(s,10);console.log('project='+(String(m)===s&&m>=18?m:22))" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ steps.node.outputs.project }}
+          cache: npm
+      - run: npm ci
+      - name: Update the package
+        run: npm install "$SPEC"
+      - name: Run your tests
+        run: npm test --if-present
+      - name: Put the change in this pull request
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ':!.github/workflows'
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Update minimist to 1.2.6, as the lich-fix workflow made it"
+          git push
