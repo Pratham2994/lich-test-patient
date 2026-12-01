@@ -11,7 +11,7 @@ jobs:
     if: github.head_ref == 'lich/update-all' || github.ref_name == 'lich/update-all'
     runs-on: ubuntu-latest
     env:
-      UPDATES: "[{\"how\":\"install\",\"pkg\":\"lodash\",\"spec\":\"lodash@^4.17.21\",\"dev\":false},{\"how\":\"install\",\"pkg\":\"minimist\",\"spec\":\"minimist@^1.2.6\",\"dev\":false},{\"how\":\"install\",\"pkg\":\"moment\",\"spec\":\"moment@^2.29.4\",\"dev\":false}]"
+      UPDATES: "[{\"how\":\"install\",\"pkg\":\"lodash\",\"spec\":\"lodash@^4.18.0\",\"dev\":false},{\"how\":\"install\",\"pkg\":\"moment\",\"spec\":\"moment@^2.29.4\",\"dev\":false},{\"how\":\"install\",\"pkg\":\"minimist\",\"spec\":\"minimist@^1.2.6\",\"dev\":false}]"
     steps:
       - uses: actions/checkout@v5
         with:
