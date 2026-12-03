@@ -8,11 +8,21 @@ permissions:
   contents: write
 jobs:
   fix:
-    if: github.head_ref == 'lich/update-all' || github.ref_name == 'lich/update-all'
+    if: github.head_ref == 'lich/replace-request' || github.ref_name == 'lich/replace-request'
     runs-on: ubuntu-latest
     env:
-      UPDATES: "[{\"how\":\"install\",\"pkg\":\"lodash\",\"spec\":\"lodash@^4.18.0\",\"dev\":false},{\"how\":\"install\",\"pkg\":\"moment\",\"spec\":\"moment@^2.29.4\",\"dev\":false},{\"how\":\"install\",\"pkg\":\"minimist\",\"spec\":\"minimist@^1.2.6\",\"dev\":false}]"
+      PACKAGE: "request"
+      TARGET: "ofetch"
+      KIRO_API_KEY: ${{ secrets.KIRO_API_KEY }}
     steps:
+      - name: Check for the Kiro key
+        run: |
+          if [ -z "$KIRO_API_KEY" ]; then
+            msg="Add a repository secret named KIRO_API_KEY (Settings, Secrets and variables, Actions), then re-run this workflow. It needs a paid Kiro plan."
+            echo "::error::$msg"
+            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.head_ref || github.ref_name }}
@@ -23,26 +33,14 @@ jobs:
           node-version: ${{ steps.node.outputs.project }}
           cache: npm
       - run: npm ci
-      - name: Update 3 packages
+      - name: Install the Kiro CLI
         run: |
-          node <<'NODE'
-          const { execFileSync } = require('child_process');
-          const fs = require('fs');
-          const updates = JSON.parse(process.env.UPDATES);
-          const npm = (args) => { console.log('npm ' + args.join(' ')); execFileSync('npm', args, { stdio: 'inherit' }); };
-          const pins = updates.filter((u) => u.how === 'override');
-          if (pins.length > 0) {
-            const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-            p.overrides = { ...(p.overrides || {}) };
-            for (const u of pins) p.overrides[u.pkg] = u.version;
-            fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
-          }
-          for (const u of updates) {
-            if (u.how === 'update') npm(['update', u.pkg]);
-            if (u.how === 'install') npm(['install', ...(u.dev ? ['--save-dev'] : []), u.spec]);
-          }
-          if (pins.length > 0) npm(['install']);
-          NODE
+          curl -fsSL https://cli.kiro.dev/install | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Kiro rewrites the calls
+        run: |
+          kiro-cli chat --no-interactive --trust-all-tools "Replace the npm package $PACKAGE with $TARGET in this project. Change every place the code imports or calls $PACKAGE so it uses $TARGET and behaves the same, move the dependency in package.json, and run npm test until it passes. Change nothing else."
+      - run: npm install --ignore-scripts
       - name: Run your tests
         run: npm test --if-present
       - name: Put the change in this pull request
@@ -51,5 +49,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -- . ':!.github/workflows'
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
-          git commit -m "Update 3 packages, as the lich-fix workflow made it"
+          git commit -m "Replace request with ofetch, as the lich-fix workflow made it"
           git push
