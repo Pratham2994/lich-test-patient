@@ -16,7 +16,7 @@
     "request": "2.88.2",
     "url-regex": "5.0.0",
     "useragent": "file:./.lich/revivals/useragent",
-    "uuid": "3.4.0"
+    "uuid": "14.0.3"
   },
   "devDependencies": {
     "@types/node": "22.10.0"
