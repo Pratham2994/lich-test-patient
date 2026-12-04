@@ -19,7 +19,7 @@
     "uuid": "3.4.0"
   },
   "devDependencies": {
-    "@types/node": "22.10.0"
+    "@types/node": "26.6.11"
   },
   "overrides": {
     "useragent": "file:./.lich/revivals/useragent"
