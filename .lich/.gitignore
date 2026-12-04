@@ -1,0 +1,13 @@
+# Lich work files stay out of git. A revive commits the revival, its proof, the attack inputs and the soul.
+*
+!.gitignore
+!.gitattributes
+!souls/
+!souls/**
+!proof/
+!proof/**
+!attacks/
+!attacks/**
+!revivals/
+!revivals/**
+revivals/**/node_modules/

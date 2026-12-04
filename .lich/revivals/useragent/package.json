@@ -1,0 +1,43 @@
+{
+  "name": "useragent",
+  "version": "2.3.0",
+  "description": "Fastest, most accurate & effecient user agent string parser, uses Browserscope's research for parsing",
+  "author": "Arnout Kazemier",
+  "main": "./index.js",
+  "keywords": [
+    "agent",
+    "browser",
+    "browserscope",
+    "os",
+    "parse",
+    "parser",
+    "ua",
+    "ua-parse",
+    "ua-parser",
+    "user agent",
+    "user",
+    "user-agent",
+    "useragent",
+    "version"
+  ],
+  "maintainers": [
+    {
+      "name": "Arnout Kazemier",
+      "email": "info@3rd-Eden.com",
+      "web": "http://www.3rd-Eden.com"
+    }
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "http://github.com/3rd-Eden/useragent.git"
+  },
+  "pre-commit": [
+    "test",
+    "update"
+  ],
+  "dependencies": {
+    "lru-cache": "4.1.x",
+    "tmp": "0.0.x"
+  }
+}
