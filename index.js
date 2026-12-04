@@ -39,6 +39,11 @@ function browser(uaString) {
   return { family: agent.family, major: agent.major, os: agent.os.family };
 }
 
+function visitor(uaString) {
+  const agent = useragent.parse(uaString);
+  return { device: agent.device.family, label: agent.toString() };
+}
+
 function newId() {
   return uuid();
 }
@@ -47,4 +52,4 @@ function options(argv) {
   return parseArgs(argv, { boolean: ["dry"], default: { limit: 10 } });
 }
 
-module.exports = { findLinks, isLink, ticketId, summarise, age, timeout, browser, newId, options };
+module.exports = { findLinks, isLink, ticketId, summarise, age, timeout, browser, visitor, newId, options };
